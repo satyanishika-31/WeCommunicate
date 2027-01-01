@@ -12,6 +12,7 @@ const {
 
 const protect = require("../middleware/authMiddleware");
 const authorize = require("../middleware/roleMiddleware");
+const restrictAdminActions = require("../middleware/restrictAdminActions");
 
 
 // Get all houses
@@ -34,6 +35,7 @@ router.post(
   "/",
   protect,
   authorize("ADMIN"),
+  restrictAdminActions,
   createHouse
 );
 
@@ -41,7 +43,7 @@ router.post(
 router.put(
   "/:id",
   protect,
-  authorize("ADMIN", "BLOCK_MANAGER"),
+  authorize("BLOCK_MANAGER"),
   updateHouse
 );
 
@@ -50,6 +52,7 @@ router.delete(
   "/:id",
   protect,
   authorize("ADMIN"),
+  restrictAdminActions,
   deleteHouse
 );
 
@@ -57,7 +60,7 @@ router.delete(
 router.put(
   "/:id/resident",
   protect,
-  authorize("ADMIN", "BLOCK_MANAGER"),
+  authorize("BLOCK_MANAGER"),
   addResident
 );
 

@@ -38,6 +38,49 @@ const getCommunities = async (req, res) => {
   }
 };
 
+const updateMyCommunity = async (req, res) => {
+  try {
+    if (typeof req.user.community !== "string" || !req.user.community.trim()) {
+      return res.status(403).json({ success: false, message: "Your account is not assigned to a community." });
+    }
+    const community = await Community.findOne({
+      name: req.user.community.trim(),
+      communityHead: req.user._id
+    });
+    if (!community) {
+      return res.status(404).json({ success: false, message: "Community details were not found for your account." });
+    }
+
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    if (body.location !== undefined) {
+      if (typeof body.location !== "string" || !body.location.trim()) {
+        return res.status(400).json({ success: false, message: "Community location cannot be empty." });
+      }
+      community.location = body.location.trim();
+    }
+    if (body.managerName !== undefined) {
+      if (typeof body.managerName !== "string" || !body.managerName.trim()) {
+        return res.status(400).json({ success: false, message: "Community contact name cannot be empty." });
+      }
+      community.managerName = body.managerName.trim();
+    }
+
+    await community.save();
+    res.status(200).json({
+      success: true,
+      community: {
+        id: community._id,
+        name: community.name,
+        location: community.location || "",
+        code: community.code,
+        managerName: community.managerName || ""
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 const createCommunity = async (req, res) => {
   let nameLock;
   try {
@@ -485,6 +528,7 @@ const assignBlockManager = async (req, res) => {
 
 module.exports = {
   getCommunities,
+  updateMyCommunity,
   createCommunity,
   deleteCommunity,
   setCommunityHead,

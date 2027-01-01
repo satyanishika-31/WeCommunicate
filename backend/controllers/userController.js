@@ -180,8 +180,8 @@ const updateUser = async (req, res) => {
       });
     }
 
-    // Ensure only the user themselves or an ADMIN can update this profile
-    if (user._id.toString() !== req.user._id.toString() && req.user.role !== "ADMIN") {
+    // Admins may update their own profile, but cannot edit another user's account.
+    if (user._id.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
         message: "You are not authorized to update this profile"

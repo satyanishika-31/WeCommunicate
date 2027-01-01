@@ -18,6 +18,7 @@ const {
 } = require("../controllers/postController");
 
 const protect = require("../middleware/authMiddleware");
+const restrictAdminActions = require("../middleware/restrictAdminActions");
 const upload = require("../middleware/uploadMiddleware");
 const validate = require("../middleware/validationMiddleware");
 const { body } = require("express-validator");
@@ -38,12 +39,13 @@ router.get(
 );
 
 router.get("/:id/acknowledgements", protect, getAcknowledgements);
-router.post("/:id/remind-non-acknowledgers", protect, remindNonAcknowledgers);
+router.post("/:id/remind-non-acknowledgers", protect, restrictAdminActions, remindNonAcknowledgers);
 
 // Create post with image
 router.post(
   "/",
   protect,
+  restrictAdminActions,
   upload.single("image"),
   body("title").trim().notEmpty().withMessage("Title is required"),
   body("description").trim().notEmpty().withMessage("Description is required"),
@@ -55,6 +57,7 @@ router.post(
 router.delete(
   "/mine",
   protect,
+  restrictAdminActions,
   deleteMyPosts
 );
 
@@ -62,6 +65,7 @@ router.delete(
 router.put(
   "/:id",
   protect,
+  restrictAdminActions,
   upload.single("image"),
   updatePost
 );
@@ -70,6 +74,7 @@ router.put(
 router.delete(
   "/:id",
   protect,
+  restrictAdminActions,
   deletePost
 );
 
@@ -77,6 +82,7 @@ router.delete(
 router.patch(
   "/:id/pin",
   protect,
+  restrictAdminActions,
   togglePinPost
 );
 
@@ -84,6 +90,7 @@ router.patch(
 router.post(
   "/:id/acknowledge",
   protect,
+  restrictAdminActions,
   acknowledgePost
 );
 
@@ -91,6 +98,7 @@ router.post(
 router.post(
   "/:id/like",
   protect,
+  restrictAdminActions,
   likePost
 );
 
@@ -98,11 +106,12 @@ router.post(
 router.post(
   "/:id/comment",
   protect,
+  restrictAdminActions,
   commentPost
 );
 
 
 // Delete comment
-router.delete("/:id/comment/:commentId", protect, deleteComment);
+router.delete("/:id/comment/:commentId", protect, restrictAdminActions, deleteComment);
 
 module.exports = router;

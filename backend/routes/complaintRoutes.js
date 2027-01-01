@@ -13,6 +13,7 @@ const {
 
 const protect = require("../middleware/authMiddleware");
 const authorize = require("../middleware/roleMiddleware");
+const restrictAdminActions = require("../middleware/restrictAdminActions");
 const upload = require("../middleware/uploadMiddleware");
 const validate = require("../middleware/validationMiddleware");
 const { body } = require("express-validator");
@@ -22,6 +23,7 @@ const { body } = require("express-validator");
 router.post(
   "/",
   protect,
+  restrictAdminActions,
   upload.single("image"),
   body("title").trim().notEmpty().withMessage("Title is required"),
   body("description").trim().notEmpty().withMessage("Description is required"),
@@ -48,7 +50,8 @@ router.get(
 router.put(
   "/:id",
   protect,
-  authorize("ADMIN", "COMMUNITY_HEAD", "BLOCK_MANAGER"),
+  authorize("COMMUNITY_HEAD", "BLOCK_MANAGER"),
+  restrictAdminActions,
   updateComplaint
 );
 
@@ -56,7 +59,8 @@ router.put(
 router.put(
   "/:id/status",
   protect,
-  authorize("ADMIN", "COMMUNITY_HEAD", "BLOCK_MANAGER"),
+  authorize("COMMUNITY_HEAD", "BLOCK_MANAGER"),
+  restrictAdminActions,
   updateComplaintStatus
 );
 
@@ -64,7 +68,8 @@ router.put(
 router.put(
   "/:id/assign",
   protect,
-  authorize("ADMIN", "COMMUNITY_HEAD", "BLOCK_MANAGER"),
+  authorize("COMMUNITY_HEAD", "BLOCK_MANAGER"),
+  restrictAdminActions,
   assignComplaint
 );
 
@@ -73,6 +78,7 @@ router.delete(
   "/:id",
   protect,
   authorize("ADMIN"),
+  restrictAdminActions,
   deleteComplaint
 );
 

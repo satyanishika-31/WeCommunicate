@@ -12,6 +12,7 @@ const {
 
 const protect = require("../middleware/authMiddleware");
 const authorize = require("../middleware/roleMiddleware");
+const restrictAdminActions = require("../middleware/restrictAdminActions");
 
 
 // Get all blocks
@@ -35,6 +36,7 @@ router.post(
   "/",
   protect,
   authorize("ADMIN"),
+  restrictAdminActions,
   createBlock
 );
 
@@ -43,6 +45,7 @@ router.put(
   "/:id",
   protect,
   authorize("ADMIN"),
+  restrictAdminActions,
   updateBlock
 );
 
@@ -51,6 +54,7 @@ router.delete(
   "/:id",
   protect,
   authorize("ADMIN"),
+  restrictAdminActions,
   deleteBlock
 );
 
@@ -58,7 +62,7 @@ router.delete(
 router.put(
   "/:id/manager",
   protect,
-  authorize("ADMIN", "COMMUNITY_HEAD"),
+  authorize("COMMUNITY_HEAD"),
   assignManager
 );
 
@@ -66,7 +70,7 @@ router.put(
 router.delete(
   "/:id/manager",
   protect,
-  authorize("ADMIN", "COMMUNITY_HEAD"),
+  authorize("COMMUNITY_HEAD"),
   assignManager
 );
 

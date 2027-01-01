@@ -28,6 +28,17 @@ const removeLegacyUsernameIndex = async () => {
   }
 };
 
+const ensureEventIndexes = async () => {
+  const EventRegistration = require("../models/EventRegistration");
+  const EventAttendance = require("../models/EventAttendance");
+  const EventMemory = require("../models/EventMemory");
+  await Promise.all([
+    EventRegistration.createIndexes(),
+    EventAttendance.createIndexes(),
+    EventMemory.createIndexes()
+  ]);
+};
+
 const bcrypt = require("bcryptjs");
 
 const seedInitialData = async () => {
@@ -142,6 +153,7 @@ const connectDB = async () => {
   try {
     console.log(`Connecting to Mongo at: ${mongoUri.replace(/:([^:@]{4})[^:@]*@/, ':****@')}`);
     await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
+    await ensureEventIndexes();
     await removeLegacyUsernameIndex();
     await seedInitialData();
 

@@ -1,19 +1,24 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Search, PlusCircle, Wrench, User, Bell } from 'lucide-react';
-import { useNotifications } from '../../context/NotificationContext';
+import { Home, Building2, PlusCircle, Wrench, User, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 const MobileNav = () => {
   const location = useLocation();
-  const { unreadCount } = useNotifications();
+  const { role } = useAuth();
 
-  const navItems = [
+  const navItems = role === 'ADMIN'
+    ? [
+        { label: 'Communities', path: '/admin', icon: ShieldCheck },
+        { label: 'Profile', path: '/profile', icon: User },
+      ]
+    : [
     { label: 'Home', path: '/home', icon: Home },
-    { label: 'Explore', path: '/explore', icon: Search },
+    { label: 'Halls', path: '/community-halls', icon: Building2 },
     { label: 'Create', path: '/create-post', icon: PlusCircle, isMainAction: true },
     { label: 'Complaints', path: '/complaints', icon: Wrench },
     { label: 'Profile', path: '/profile', icon: User },
-  ];
+    ];
 
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#542612]/95 text-[#FFFFFF] backdrop-blur-lg border-t border-[#F7F0DF]/20 px-3 py-2 shadow-2xl">

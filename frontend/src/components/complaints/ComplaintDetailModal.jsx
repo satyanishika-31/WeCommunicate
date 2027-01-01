@@ -180,7 +180,7 @@ const ComplaintDetailModal = ({ isOpen, onClose, complaint, onUpdateStatus }) =>
         )}
 
         {/* Management Controls for Admin & Block Manager */}
-        {(role === 'ADMIN' || role === 'BLOCK_MANAGER') && (
+        {role === 'BLOCK_MANAGER' && (
           <div className="pt-4 border-t border-[#542612]/15 dark:border-[#F7F0DF]/20 space-y-3">
             <h5 className="text-xs font-bold uppercase tracking-wider text-[#542612]/60 dark:text-[#542612]/70">
               Update Status & Resolution Log (Manager Control)

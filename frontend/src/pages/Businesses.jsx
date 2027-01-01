@@ -29,6 +29,7 @@ const getBusinessPhone = (business) => business.contact || business.owner?.phone
 
 const Businesses = () => {
   const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
@@ -90,14 +91,14 @@ const Businesses = () => {
     const ownerId = (business.owner?._id || business.owner || '').toString();
     const userId = (user._id || user.id || '').toString();
     const isOwner = Boolean(ownerId && userId && ownerId === userId);
-    return isOwner || ['ADMIN', 'BLOCK_MANAGER', 'COMMUNITY_HEAD'].includes(user.role);
+    return !isAdmin && (isOwner || ['BLOCK_MANAGER', 'COMMUNITY_HEAD'].includes(user.role));
   };
 
   const isBusinessOwner = (business) => {
     if (!business || !user) return false;
     const ownerId = (business.owner?._id || business.owner || '').toString();
     const userId = (user._id || user.id || '').toString();
-    return Boolean(ownerId && userId && ownerId === userId) || user.role === 'ADMIN';
+    return !isAdmin && Boolean(ownerId && userId && ownerId === userId);
   };
 
   const handleBusinessStatusChange = async () => {
@@ -195,13 +196,15 @@ const Businesses = () => {
           </div>
         </div>
 
-        <Button
-          onClick={() => setOpenModal(true)}
-          icon={Plus}
-          className="bg-gradient-to-r from-[#542612] via-[#542612] to-[#542612] hover:from-[#542612] hover:to-[#542612] border-[#542612]/30"
-        >
-          Open Your Business
-        </Button>
+        {!isAdmin && (
+          <Button
+            onClick={() => setOpenModal(true)}
+            icon={Plus}
+            className="bg-gradient-to-r from-[#542612] via-[#542612] to-[#542612] hover:from-[#542612] hover:to-[#542612] border-[#542612]/30"
+          >
+            Open Your Business
+          </Button>
+        )}
       </div>
 
       {/* Category Pills */}
@@ -227,11 +230,11 @@ const Businesses = () => {
           icon={Store}
           title="No businesses found"
           description="Be the first resident to list a business or home service in this category!"
-          action={
+          action={!isAdmin && (
             <Button onClick={() => setOpenModal(true)} size="sm">
               + Register Business
             </Button>
-          }
+          )}
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -370,7 +373,7 @@ const Businesses = () => {
               )}
             </div>
 
-            <form onSubmit={handleAddReview} className="space-y-3 border-t border-[#542612]/10 pt-4">
+            {!isAdmin && <form onSubmit={handleAddReview} className="space-y-3 border-t border-[#542612]/10 pt-4">
               <label className="block text-xs font-bold uppercase tracking-wider text-[#542612]">
                 Leave a rating and comment
               </label>
@@ -406,7 +409,7 @@ const Businesses = () => {
               >
                 Post Review
               </Button>
-            </form>
+            </form>}
 
             {getBusinessPhone(viewBusiness) ? (
               <div className="pt-2">
@@ -490,11 +493,11 @@ const Businesses = () => {
       )}
 
       {/* Open Business Form */}
-      <OpenBusinessModal
+      {!isAdmin && <OpenBusinessModal
         isOpen={openModal}
         onClose={() => setOpenModal(false)}
         onCreated={fetchBusinesses}
-      />
+      />}
     </PageContainer>
   );
 };

@@ -1,7 +1,7 @@
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const { isCloudinaryConfigured, uploadBufferToCloudinary } = require("../config/cloudinary");
+const { cloudinary, isCloudinaryConfigured, uploadBufferToCloudinary } = require("../config/cloudinary");
 
 const uploadsPath = path.join(__dirname, "..", "uploads");
 fs.mkdirSync(uploadsPath, { recursive: true });
@@ -22,6 +22,40 @@ const multerImage = multer({
     }
   }
 });
+
+const multerEventMemory = multer({
+  storage: memoryStorage,
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 10
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Event memories must be JPG, PNG, or WEBP images."));
+    }
+  }
+});
+
+const isSupportedEventImage = (file) => {
+  const buffer = file.buffer;
+  if (!buffer) return false;
+  if (file.mimetype === "image/jpeg") {
+    return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (file.mimetype === "image/png") {
+    const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    return buffer.length >= pngSignature.length && buffer.subarray(0, 8).equals(pngSignature);
+  }
+  if (file.mimetype === "image/webp") {
+    return buffer.length >= 12 &&
+      buffer.toString("ascii", 0, 4) === "RIFF" &&
+      buffer.toString("ascii", 8, 12) === "WEBP";
+  }
+  return false;
+};
 
 const multerRecord = multer({
   storage: memoryStorage,
@@ -129,6 +163,37 @@ const upload = {
 
   any: (folder = "we_communicate") =>
     wrapWithCloudinary(multerImage.any(), folder)
+};
+
+upload.eventMemories = (fieldName = "images", maxCount = 10) => {
+  const middleware = multerEventMemory.array(fieldName, maxCount);
+  return (req, res, next) => {
+    middleware(req, res, async (error) => {
+      if (error) {
+        const status = error.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+        return res.status(status).json({ success: false, message: error.message });
+      }
+      if ((req.files || []).some((file) => !isSupportedEventImage(file))) {
+        return res.status(400).json({
+          success: false,
+          message: "Each event memory must be a valid JPG, PNG, or WEBP image."
+        });
+      }
+      try {
+        await processUploadedFiles(req, "we_communicate/event_memories");
+        next();
+      } catch (uploadError) {
+        await Promise.all((req.files || []).filter((file) => file.filename).map(async (file) => {
+          try {
+            await cloudinary.uploader.destroy(file.filename, { resource_type: "image" });
+          } catch (cleanupError) {
+            console.error("[Cloudinary] Failed to clean up a partial event memory upload:", cleanupError.message);
+          }
+        }));
+        return res.status(500).json({ success: false, message: uploadError.message });
+      }
+    });
+  };
 };
 
 const recordsUpload = {

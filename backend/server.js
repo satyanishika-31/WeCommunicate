@@ -110,6 +110,7 @@ const businessRoutes = require("./routes/businessRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const communityRoutes = require("./routes/communityRoutes");
 const recordRoutes = require("./routes/recordRoutes");
+const hallRoutes = require("./routes/hallRoutes");
 
 
 // Authentication
@@ -142,6 +143,7 @@ app.use("/api/businesses", businessRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/communities", communityRoutes);
 app.use("/api/records", recordRoutes);
+app.use("/api/halls", hallRoutes);
 
 
 // ==================== HOME ROUTE ====================
@@ -203,6 +205,8 @@ const startServer = async () => {
     if (!connected) {
       console.warn("Starting backend without MongoDB. Auth APIs will fail until MongoDB is available.");
     } else {
+      await require("./models/CommunityHall").createIndexes();
+      await require("./models/HallBooking").createIndexes();
       const syncDatabase = require("./utils/dbSync");
       await syncDatabase();
     }

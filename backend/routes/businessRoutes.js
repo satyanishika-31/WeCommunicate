@@ -17,6 +17,7 @@ const {
 const protect = require("../middleware/authMiddleware");
 const authorize = require("../middleware/roleMiddleware");
 const upload = require("../middleware/uploadMiddleware");
+const restrictAdminActions = require("../middleware/restrictAdminActions");
 
 
 // Get all businesses
@@ -37,6 +38,7 @@ router.get(
 router.post(
   "/",
   protect,
+  restrictAdminActions,
   upload.array("images", 5),
   createBusiness
 );
@@ -45,6 +47,7 @@ router.post(
 router.put(
   "/:id",
   protect,
+  restrictAdminActions,
   upload.array("images", 5),
   updateBusiness
 );
@@ -53,7 +56,7 @@ router.put(
 router.put(
   "/:id/approve",
   protect,
-  authorize("ADMIN", "COMMUNITY_HEAD", "BLOCK_MANAGER"),
+  authorize("COMMUNITY_HEAD", "BLOCK_MANAGER"),
   approveBusiness
 );
 
@@ -61,6 +64,7 @@ router.put(
 router.put(
   "/:id/pause",
   protect,
+  restrictAdminActions,
   pauseBusiness
 );
 
@@ -68,6 +72,7 @@ router.put(
 router.put(
   "/:id/resume",
   protect,
+  restrictAdminActions,
   resumeBusiness
 );
 
@@ -75,12 +80,14 @@ router.put(
 router.put(
   "/:id/close",
   protect,
+  restrictAdminActions,
   closeBusiness
 );
 
 router.post(
   "/:id/reviews",
   protect,
+  restrictAdminActions,
   addReview
 );
 
@@ -88,6 +95,7 @@ router.post(
 router.delete(
   "/:id",
   protect,
+  restrictAdminActions,
   deleteBusiness
 );
 

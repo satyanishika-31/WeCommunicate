@@ -1,31 +1,47 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, Clock, MapPin, Users, CheckCircle2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Calendar, Clock, MapPin, Users, CheckCircle2, ClipboardCheck } from 'lucide-react';
 import Button from '../common/Button';
 import { eventService } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
 import { getMediaUrl } from '../../utils/media';
 
-const EventCard = ({ event, onRSVPToggle }) => {
+const EventCard = ({ event, onRSVPToggle, onViewMemories }) => {
   const { user } = useAuth();
-  const [attendees, setAttendees] = useState(event.attendees || []);
+  const navigate = useNavigate();
+  const isAdmin = user?.role === 'ADMIN';
+  const [rsvpOverride, setRsvpOverride] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [rsvpError, setRsvpError] = useState('');
 
-  const isAttending = user
-    ? attendees.some((attendee) => (attendee?._id || attendee) === user._id)
-    : false;
+  const status = event.status || 'UPCOMING';
+
+  const registrationSource = `${Boolean(event.isRegistered)}:${event.attendeeCount || 0}`;
+  const isRegistered = rsvpOverride?.source === registrationSource
+    ? rsvpOverride.isRegistered
+    : Boolean(event.isRegistered);
+  const attendeeCount = rsvpOverride?.source === registrationSource
+    ? rsvpOverride.attendeeCount
+    : event.attendeeCount || 0;
 
   const handleRSVP = async () => {
     if (!user) return;
     setLoading(true);
-    await eventService.toggleRSVP(event._id, user._id);
-    setAttendees((prev) =>
-      isAttending
-        ? prev.filter((attendee) => (attendee?._id || attendee) !== user._id)
-        : [...prev, user._id]
-    );
-    setLoading(false);
-    if (onRSVPToggle) onRSVPToggle(event._id, !isAttending);
+    setRsvpError('');
+    try {
+      await eventService.toggleRSVP(event._id);
+      setRsvpOverride({
+        source: registrationSource,
+        isRegistered: !isRegistered,
+        attendeeCount: Math.max(0, attendeeCount + (isRegistered ? -1 : 1))
+      });
+      if (onRSVPToggle) onRSVPToggle(event._id);
+    } catch (error) {
+      setRsvpError(error.response?.data?.message || 'Could not update your event RSVP.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const formatDate = (dateStr) => {
@@ -66,7 +82,12 @@ const EventCard = ({ event, onRSVPToggle }) => {
           <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
             <span className="text-xs font-semibold flex items-center gap-1 bg-[#542612]/80 backdrop-blur-sm px-2.5 py-1 rounded-full text-[#F7F0DF]">
               <Users className="w-3.5 h-3.5 text-[#F7F0DF]" />
-              {attendees.length} Resident{attendees.length !== 1 ? 's' : ''} Attending
+              {attendeeCount} Resident{attendeeCount !== 1 ? 's' : ''} Registered
+            </span>
+            <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${
+              status === 'LIVE' ? 'bg-red-600 text-white' : status === 'COMPLETED' ? 'bg-white/90 text-[#542612]' : 'bg-emerald-700 text-white'
+            }`}>
+              {status === 'COMPLETED' ? 'COMPLETED' : status}
             </span>
           </div>
         </div>
@@ -95,22 +116,55 @@ const EventCard = ({ event, onRSVPToggle }) => {
       </div>
 
       {/* Join Action */}
-      <div className="p-5 pt-0">
-        <Button
-          onClick={handleRSVP}
-          loading={loading}
-          variant={isAttending ? 'secondary' : 'primary'}
-          className="w-full"
-        >
-          {isAttending ? (
-            <span className="flex items-center gap-1.5 text-[#542612] dark:text-[#542612] font-bold">
-              <CheckCircle2 className="w-4 h-4" />
-              Joined (Attending)
-            </span>
-          ) : (
-            'Join Now'
-          )}
-        </Button>
+      <div className="p-5 pt-0 space-y-2">
+        {rsvpError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{rsvpError}</p>}
+        {!isAdmin && status === 'UPCOMING' ? (
+          <Button
+            onClick={handleRSVP}
+            loading={loading}
+            variant={isAttending ? 'secondary' : 'primary'}
+            className="w-full"
+          >
+            {isRegistered ? (
+              <span className="flex items-center gap-1.5 text-[#542612] dark:text-[#542612] font-bold">
+                <CheckCircle2 className="w-4 h-4" />
+                Joined (Attending)
+              </span>
+            ) : (
+              'Join Now'
+            )}
+          </Button>
+        ) : (
+          <div className="rounded-xl bg-[#542612]/5 px-3 py-2 text-center text-xs font-semibold text-[#542612]/70">
+            {isAdmin ? 'Admin view only' : status === 'LIVE' ? 'Joining closed — this event is live' : 'This event is completed'}
+          </div>
+        )}
+        {status === 'COMPLETED' && (
+          <>
+            <Button onClick={() => onViewMemories?.(event)} variant="outline" className="w-full">
+              <span className="flex items-center gap-2">
+                <span>View Memories</span>
+                <span className="rounded-full bg-[#542612]/10 px-2 py-0.5 text-[10px]">{event.memoryCount || 0}</span>
+              </span>
+            </Button>
+            {!isAdmin && event.isRegistered && (
+              <Button onClick={() => onViewMemories?.(event)} className="w-full">
+                Add Memories
+              </Button>
+            )}
+          </>
+        )}
+        {event.canViewAttendance && (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={() => navigate(`/events/${event._id}/attendance`)}
+          >
+            <ClipboardCheck className="mr-2 h-4 w-4" />
+            {event.isHost ? 'Manage Attendance' : 'View Attendance'}
+          </Button>
+        )}
       </div>
     </motion.div>
   );

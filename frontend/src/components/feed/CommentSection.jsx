@@ -8,6 +8,7 @@ const CommentSection = ({ comments = [], onAddComment, onDeleteComment, postAuth
   const [commentText, setCommentText] = useState('');
 
   const currentUserId = user?._id || user?.id;
+  const isAdmin = user?.role === 'ADMIN';
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -24,10 +25,10 @@ const CommentSection = ({ comments = [], onAddComment, onDeleteComment, postAuth
           {comments.map((c, i) => {
             const commentAuthorId = c.user?._id || c.user?.id || c.user;
             const canDelete =
+              !isAdmin &&
               currentUserId &&
               (commentAuthorId?.toString() === currentUserId?.toString() ||
-                postAuthorId?.toString() === currentUserId?.toString() ||
-                user?.role === 'ADMIN');
+                postAuthorId?.toString() === currentUserId?.toString());
 
             return (
               <div key={c._id || i} className="flex gap-2.5 text-xs group/comment">
@@ -77,7 +78,7 @@ const CommentSection = ({ comments = [], onAddComment, onDeleteComment, postAuth
       )}
 
       {/* Input box */}
-      <form onSubmit={handleSubmit} className="flex items-center gap-2">
+      {!isAdmin && <form onSubmit={handleSubmit} className="flex items-center gap-2">
         <Avatar src={user?.profileImage} name={user?.name} size="sm" />
         <div className="relative flex-1">
           <input
@@ -95,7 +96,7 @@ const CommentSection = ({ comments = [], onAddComment, onDeleteComment, postAuth
             <Send className="w-3.5 h-3.5" />
           </button>
         </div>
-      </form>
+      </form>}
     </div>
   );
 };

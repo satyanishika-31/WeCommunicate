@@ -15,6 +15,7 @@ const notificationSchema = new mongoose.Schema(
         "NEW_NOTICE",
         "COMPLAINT_UPDATE",
         "EVENT",
+        "HALL_BOOKING_CONFIRMED",
         "GENERAL"
       ],
       required: true

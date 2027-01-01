@@ -3,16 +3,18 @@ const Business = require("../models/Business");
 const getOwnerId = (business) => (business?.owner?._id || business?.owner || '').toString();
 
 const canManageBusiness = (business, user) => {
+  if (user?.role === "ADMIN") return false;
   const ownerId = getOwnerId(business);
   const userId = (user?._id || user?.id || '').toString();
   return (ownerId && userId && ownerId === userId) ||
-    ["ADMIN", "COMMUNITY_HEAD", "BLOCK_MANAGER"].includes(user?.role);
+    ["COMMUNITY_HEAD", "BLOCK_MANAGER"].includes(user?.role);
 };
 
 const isBusinessOwner = (business, user) => {
+  if (user?.role === "ADMIN") return false;
   const ownerId = getOwnerId(business);
   const userId = (user?._id || user?.id || '').toString();
-  return Boolean(ownerId && userId && ownerId === userId) || user?.role === 'ADMIN';
+  return Boolean(ownerId && userId && ownerId === userId);
 };
 
 

@@ -4,8 +4,6 @@ import {
   ShieldCheck,
   Users,
   Building,
-  Wrench,
-  Store,
   Plus,
   Trash2,
   MapPin,
@@ -19,8 +17,7 @@ import PageContainer from '../../components/layout/PageContainer';
 import Header from '../../components/layout/Header';
 import Avatar from '../../components/common/Avatar';
 import Badge from '../../components/common/Badge';
-import Button from '../../components/common/Button';
-import { metaService, complaintService, businessService } from '../../api/services';
+import { metaService } from '../../api/services';
 
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -38,13 +35,11 @@ const AdminDashboard = () => {
   const isAdmin = currentUser?.role === 'ADMIN';
   const isCommunityHead = currentUser?.role === 'COMMUNITY_HEAD';
 
-  const [activeTab, setActiveTab] = useState(isCommunityHead ? 'BLOCKS' : 'COMMUNITIES'); // COMMUNITIES | RESIDENTS | BLOCKS | BUSINESS_APPROVALS
+  const [activeTab, setActiveTab] = useState(isCommunityHead ? 'BLOCKS' : 'COMMUNITIES');
   const [communities, setCommunities] = useState([]);
   const [users, setUsers] = useState([]);
   const [blocks, setBlocks] = useState([]);
   const [houses, setHouses] = useState([]);
-  const [complaints, setComplaints] = useState([]);
-  const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Add Community Modal state
@@ -98,20 +93,16 @@ const AdminDashboard = () => {
 
   const fetchData = async () => {
     setLoading(true);
-    const [cList, uList, bList, hList, compList, bsList] = await Promise.all([
+    const [cList, uList, bList, hList] = await Promise.all([
       metaService.getCommunities(),
-      metaService.getUsers(),
-      metaService.getBlocks(),
-      metaService.getHouses(),
-      isCommunityHead ? Promise.resolve([]) : complaintService.getAll(),
-      businessService.getAll(),
+      isCommunityHead ? metaService.getUsers() : Promise.resolve([]),
+      isCommunityHead ? metaService.getBlocks() : Promise.resolve([]),
+      isCommunityHead ? metaService.getHouses() : Promise.resolve([]),
     ]);
     setCommunities(cList || []);
     setUsers(uList || []);
     setBlocks(bList || []);
     setHouses(hList || []);
-    setComplaints(compList || []);
-    setBusinesses(bsList || []);
     setLoading(false);
   };
 
@@ -235,13 +226,6 @@ const AdminDashboard = () => {
     setSelectedResidentId(resident._id);
   };
 
-  const handleDeleteCommunity = async (id, name) => {
-    if (window.confirm(`Are you sure you want to delete community "${name}"?`)) {
-      await metaService.deleteCommunity(id);
-      fetchData();
-    }
-  };
-
   const handleDeleteUser = async (id, name) => {
     if (window.confirm(`Are you sure you want to remove user "${name}" from system?`)) {
       await metaService.deleteUser(id);
@@ -293,11 +277,6 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleApproveBusiness = async (id, status) => {
-    await businessService.updateStatus(id, status);
-    fetchData();
-  };
-
   const getBlockResidents = (block) => {
     const blockId = block?._id?.toString();
     const blockName = block?.name?.toLowerCase();
@@ -347,12 +326,12 @@ const AdminDashboard = () => {
               <h1 className="text-2xl font-serif font-bold tracking-tight">
                 {isCommunityHead
                   ? `Community Head Portal — ${currentUser?.community || 'Society Governance'}`
-                  : 'System Admin Portal — Communities & Governance'}
+                  : 'Community Administration'}
               </h1>
               <p className="text-xs text-[#F7F0DF]">
                 {isCommunityHead
-                  ? 'Authority to review and approve new tenants & owners, manage blocks, and oversee society affairs'
-                  : 'Logged in as configured administrator • Full authority over communities, residents, blocks, and approvals'}
+                  ? 'Authority to review residents, manage blocks, and oversee society affairs'
+                  : 'Create communities and assign Community Heads'}
               </p>
             </div>
           </div>
@@ -361,7 +340,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Top Summary Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className={`${isAdmin ? 'grid grid-cols-1' : 'grid grid-cols-2 lg:grid-cols-3'} gap-4`}>
           {isCommunityHead ? (
             <div className={`p-5 rounded-2xl border transition-all shadow-xs ${users.filter((u) => !u.isApproved && u.role === 'USER').length > 0 ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300' : 'bg-[#F5EFE1] dark:bg-[#542612] border-[#542612]/15'}`}>
               <div className="flex items-center justify-between text-[#542612]/60 dark:text-[#F7F0DF]/60 mb-2">
@@ -389,7 +368,7 @@ const AdminDashboard = () => {
             </div>
           )}
 
-          <div className="bg-[#F5EFE1] dark:bg-[#542612] p-5 rounded-2xl border border-[#542612]/15 shadow-xs">
+          {isCommunityHead && <div className="bg-[#F5EFE1] dark:bg-[#542612] p-5 rounded-2xl border border-[#542612]/15 shadow-xs">
             <div className="flex items-center justify-between text-[#542612]/60 mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider">Total Residents</span>
               <Users className="w-4 h-4 text-[#542612]" />
@@ -397,27 +376,17 @@ const AdminDashboard = () => {
             <div className="text-2xl font-extrabold text-[#542612] dark:text-white font-serif">
               {users.length}
             </div>
-          </div>
+          </div>}
 
-          <div className="bg-[#F5EFE1] dark:bg-[#542612] p-5 rounded-2xl border border-[#542612]/15 shadow-xs">
+          {isCommunityHead && <div className="bg-[#F5EFE1] dark:bg-[#542612] p-5 rounded-2xl border border-[#542612]/15 shadow-xs">
             <div className="flex items-center justify-between text-[#542612]/60 mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider">{isCommunityHead ? 'Blocks & Towers' : 'Maintenance Issues'}</span>
-              {isCommunityHead ? <Building className="w-4 h-4 text-[#542612]" /> : <Wrench className="w-4 h-4 text-[#542612]" />}
+              <span className="text-[11px] font-bold uppercase tracking-wider">Blocks & Towers</span>
+              <Building className="w-4 h-4 text-[#542612]" />
             </div>
             <div className="text-2xl font-extrabold text-[#542612] dark:text-white font-serif">
-              {isCommunityHead ? blocks.length : complaints.length}
+              {blocks.length}
             </div>
-          </div>
-
-          <div className="bg-[#F5EFE1] dark:bg-[#542612] p-5 rounded-2xl border border-[#542612]/15 shadow-xs">
-            <div className="flex items-center justify-between text-[#542612]/60 mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Resident Businesses</span>
-              <Store className="w-4 h-4 text-[#542612]" />
-            </div>
-            <div className="text-2xl font-extrabold text-[#542612] dark:text-white font-serif">
-              {businesses.length}
-            </div>
-          </div>
+          </div>}
         </div>
 
         {/* Tab Navigation */}
@@ -430,10 +399,9 @@ const AdminDashboard = () => {
                 label: 'Residents & Approvals',
                 count: users.length,
                 pending: users.filter((u) => !u.isApproved && u.role === 'USER').length,
-                show: true
+                show: isCommunityHead
               },
               { id: 'BLOCKS', label: 'Blocks & Towers', count: blocks.length, show: isCommunityHead },
-              { id: 'BUSINESS_APPROVALS', label: 'Business Approvals', count: businesses.length, show: isAdmin },
             ].filter((t) => t.show).map((tab) => (
               <button
                 key={tab.id}
@@ -455,19 +423,17 @@ const AdminDashboard = () => {
           </div>
 
           {isAdmin && activeTab === 'COMMUNITIES' && (
-            isAdmin && (
-              <button
-                onClick={() => setShowAddCommModal(true)}
-                className="px-4 py-2 rounded-xl bg-[#542612] hover:bg-[#542612] text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm"
-              >
-                <Plus className="w-4 h-4" />
-                Add New Community
-              </button>
-            )
+            <button
+              onClick={() => setShowAddCommModal(true)}
+              className="px-4 py-2 rounded-xl bg-[#542612] hover:bg-[#542612] text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm"
+            >
+              <Plus className="w-4 h-4" />
+              Add New Community
+            </button>
           )}
         </div>
 
-        {/* TAB 1: COMMUNITIES HUB (ADD, VIEW INFO, DELETE) */}
+        {/* TAB 1: COMMUNITIES HUB (ADD AND ASSIGN COMMUNITY HEAD) */}
         {isAdmin && activeTab === 'COMMUNITIES' && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -496,17 +462,6 @@ const AdminDashboard = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                      {isAdmin && (
-                        <button
-                          onClick={() => handleDeleteCommunity(comm._id, comm.name)}
-                          title="Delete Community"
-                          className="p-2 text-[#542612]/60 hover:text-[#542612] hover:bg-[#F7F0DF] dark:hover:bg-[#542612]/40 rounded-xl transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
                   </div>
 
                   {/* Information Details Grid */}
@@ -834,48 +789,6 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {/* TAB 4: BUSINESS APPROVALS */}
-        {activeTab === 'BUSINESS_APPROVALS' && (
-          <div className="bg-[#F5EFE1] dark:bg-[#542612] rounded-3xl p-6 border border-[#542612]/15 dark:border-[#F7F0DF]/20 shadow-sm space-y-4">
-            <h3 className="font-extrabold text-base text-[#542612] dark:text-white">
-              Resident Business Applications & Approvals
-            </h3>
-
-            <div className="space-y-3">
-              {businesses.map((b) => (
-                <div
-                  key={b._id}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-[#F7F0DF] dark:bg-[#542612]/60 border border-[#542612]/15 dark:border-[#F7F0DF]/20 text-xs"
-                >
-                  <div className="flex items-center gap-3">
-                    <Avatar src={b.owner?.profileImage} name={b.owner?.name} size="md" />
-                    <div>
-                      <h4 className="font-bold text-sm text-[#542612] dark:text-white">
-                        {b.businessName}
-                      </h4>
-                      <span className="text-[#542612]/70">
-                        Owner: {b.owner?.name} • Category: {b.category}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Badge type={b.status || 'ACTIVE'} size="sm" />
-                    {b.status === 'PENDING' && (
-                      <Button
-                        size="sm"
-                        icon={CheckCircle2}
-                        onClick={() => handleApproveBusiness(b._id, 'ACTIVE')}
-                      >
-                        Approve
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Modal: Add New Community */}

@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext';
 
 const Complaints = () => {
   const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -81,9 +82,11 @@ const Complaints = () => {
           </div>
         </div>
 
-        <Button onClick={() => setRaiseModalOpen(true)} icon={Plus}>
-          Raise Complaint
-        </Button>
+        {!isAdmin && (
+          <Button onClick={() => setRaiseModalOpen(true)} icon={Plus}>
+            Raise Complaint
+          </Button>
+        )}
       </div>
 
       {/* Filter Tabs */}
@@ -115,11 +118,11 @@ const Complaints = () => {
           icon={CheckCircle2}
           title="No complaints found"
           description="Everything is running smoothly! Click '+ Raise Complaint' if you need maintenance support."
-          action={
+          action={!isAdmin && (
             <Button onClick={() => setRaiseModalOpen(true)} size="sm">
               + Raise Complaint
             </Button>
-          }
+          )}
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -144,11 +147,11 @@ const Complaints = () => {
       )}
 
       {/* Raise Modal */}
-      <RaiseComplaintModal
+      {!isAdmin && <RaiseComplaintModal
         isOpen={raiseModalOpen}
         onClose={() => setRaiseModalOpen(false)}
         onCreated={fetchComplaints}
-      />
+      />}
     </PageContainer>
   );
 };

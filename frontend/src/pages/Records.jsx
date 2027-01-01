@@ -32,7 +32,7 @@ const CATEGORIES = [
 
 const Records = () => {
   const { user } = useAuth();
-  const isAdminOrManager = ['ADMIN', 'COMMUNITY_HEAD', 'BLOCK_MANAGER'].includes(user?.role);
+  const isAdminOrManager = ['COMMUNITY_HEAD', 'BLOCK_MANAGER'].includes(user?.role);
 
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);

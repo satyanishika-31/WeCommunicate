@@ -10,7 +10,8 @@ const BusinessCard = ({ business, onClick, onEdit }) => {
   const { user } = useAuth();
   const ownerId = (business?.owner?._id || business?.owner || '').toString();
   const userId = (user?._id || user?.id || '').toString();
-  const isOwner = Boolean(ownerId && userId && ownerId === userId) || ['ADMIN', 'COMMUNITY_HEAD'].includes(user?.role);
+  const isOwner = user?.role !== 'ADMIN' &&
+    (Boolean(ownerId && userId && ownerId === userId) || user?.role === 'COMMUNITY_HEAD');
 
   return (
     <motion.div

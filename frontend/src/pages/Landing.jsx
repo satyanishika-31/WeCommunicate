@@ -91,6 +91,13 @@ const Landing = () => {
               Join your community
               <ArrowRight className="h-4 w-4" />
             </button>
+            <Link
+              to="/community-halls"
+              className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/10 px-5 py-3 text-xs font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+            >
+              Check community hall availability
+              <Calendar className="h-4 w-4" />
+            </Link>
           </motion.div>
         </div>
       </section>

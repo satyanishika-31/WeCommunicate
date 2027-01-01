@@ -26,6 +26,14 @@ const eventSchema = new mongoose.Schema(
       required: true
     },
 
+    startAt: {
+      type: Date
+    },
+
+    endAt: {
+      type: Date
+    },
+
     time: {
       type: String
     },
@@ -33,6 +41,12 @@ const eventSchema = new mongoose.Schema(
     venue: {
       type: String,
       required: true
+    },
+
+    hallId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "CommunityHall",
+      default: null
     },
 
     community: {

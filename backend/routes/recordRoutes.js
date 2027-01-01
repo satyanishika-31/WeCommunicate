@@ -8,6 +8,7 @@ const {
 
 const protect = require("../middleware/authMiddleware");
 const authorize = require("../middleware/roleMiddleware");
+const restrictAdminActions = require("../middleware/restrictAdminActions");
 const upload = require("../middleware/uploadMiddleware");
 const recordsUpload = upload.records;
 const validate = require("../middleware/validationMiddleware");
@@ -16,18 +17,19 @@ const { body } = require("express-validator");
 // Get records (all authenticated residents can read)
 router.get("/", protect, getRecords);
 
-// Create record (Admin and Block Managers)
+// Create record (Community Heads and Block Managers)
 router.post(
   "/",
   protect,
-  authorize("ADMIN", "COMMUNITY_HEAD", "BLOCK_MANAGER"),
+  authorize("COMMUNITY_HEAD", "BLOCK_MANAGER"),
+  restrictAdminActions,
   recordsUpload.single("document"),
   body("title").trim().notEmpty().withMessage("Record title is required"),
   validate,
   createRecord
 );
 
-// Delete record (Admin only)
-router.delete("/:id", protect, authorize("ADMIN"), deleteRecord);
+// Delete record (unavailable to the restricted Admin role)
+router.delete("/:id", protect, authorize("ADMIN"), restrictAdminActions, deleteRecord);
 
 module.exports = router;

@@ -15,6 +15,7 @@ const Notifications = () => {
       case 'NEW_NOTICE':
         return <Megaphone className="w-4 h-4 text-[#542612]" />;
       case 'EVENT':
+      case 'HALL_BOOKING_CONFIRMED':
         return <Calendar className="w-4 h-4 text-[#542612]" />;
       case 'NEW_BUSINESS':
         return <Store className="w-4 h-4 text-[#542612]" />;

@@ -30,6 +30,7 @@ export const postService = {
 
 export const eventService = {
   getAll: async () => (await data(API.get('/events'))).events || [],
+  getMemories: async () => (await data(API.get('/events/memories'))).events || [],
   create: (eventData) => {
     const isFormData = eventData instanceof FormData;
     return data(API.post('/events', eventData, isFormData ? {
@@ -37,6 +38,14 @@ export const eventService = {
     } : {}));
   },
   toggleRSVP: (eventId) => data(API.post(`/events/${eventId}/rsvp`)),
+  uploadMemories: (eventId, formData) => data(API.post(`/events/${eventId}/memories`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })),
+  deleteMemory: (eventId, memoryId) => data(API.delete(`/events/${eventId}/memories/${memoryId}`)),
+  getAttendance: (eventId) => data(API.get(`/events/${eventId}/attendance`)),
+  updateAttendance: (eventId, residentId, status) => (
+    data(API.put(`/events/${eventId}/attendance/${residentId}`, { status }))
+  ),
 };
 
 export const businessService = {
@@ -114,4 +123,22 @@ export const recordService = {
   getAll: async (category) => (await data(API.get('/records' + (category ? `?category=${category}` : '')))).records || [],
   create: (recordData) => data(API.post('/records', recordData)),
   delete: (recordId) => data(API.delete(`/records/${recordId}`)),
+};
+
+export const hallService = {
+  getCommunities: async () => (await data(API.get('/halls/communities'))).communities || [],
+  getManagement: () => data(API.get('/halls/management')),
+  getAll: async (community) => (
+    await data(API.get('/halls', { params: community ? { community } : {} }))
+  ).halls || [],
+  getAvailability: async (hallId, month) => (
+    await data(API.get(`/halls/${hallId}/availability`, { params: { month } }))
+  ).availability || [],
+  create: (hallData) => data(API.post('/halls', hallData)),
+  update: (hallId, hallData) => data(API.put(`/halls/${hallId}`, hallData)),
+  book: (hallId, bookingData) => data(API.post(`/halls/${hallId}/bookings`, bookingData)),
+  getMine: async () => (await data(API.get('/halls/my-bookings'))).bookings || [],
+  cancel: (bookingId) => data(API.post(`/halls/bookings/${bookingId}/cancel`)),
+  getRecords: (filters = {}) => data(API.get('/halls/booking-records', { params: filters })),
+  updateCommunity: (communityData) => data(API.put('/communities/me', communityData)),
 };

@@ -9,6 +9,7 @@ import {
   Calendar,
   Wrench,
   Store,
+  Building,
   Bell,
   User,
   Settings,
@@ -31,7 +32,7 @@ const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const mainNavItems = [
+  const mainNavItems = role === 'ADMIN' ? [] : [
     { label: 'Home', path: '/home', icon: Home },
     { label: 'Explore', path: '/explore', icon: Search },
     { label: 'Create', path: '/create-post', icon: PlusCircle, highlight: true },
@@ -40,6 +41,7 @@ const Sidebar = () => {
     { label: 'Events', path: '/events', icon: Calendar },
     { label: 'Complaints', path: '/complaints', icon: Wrench },
     { label: 'Businesses', path: '/businesses', icon: Store },
+    { label: 'Community Halls', path: '/community-halls', icon: Building },
   ];
 
   const secondaryNavItems = [
@@ -63,6 +65,25 @@ const Sidebar = () => {
       path: '/admin',
       icon: ShieldCheck,
       isAdminBadge: true,
+    });
+    secondaryNavItems.unshift({
+      label: 'Hall Booking Records',
+      path: '/hall-booking-records',
+      icon: Building,
+      isAdminBadge: true,
+    });
+    secondaryNavItems.unshift({
+      label: 'Community & Halls',
+      path: '/hall-management',
+      icon: Building2,
+      isAdminBadge: true,
+    });
+  }
+  if (role === 'USER') {
+    secondaryNavItems.unshift({
+      label: 'My Hall Bookings',
+      path: '/my-hall-bookings',
+      icon: Building,
     });
   }
 

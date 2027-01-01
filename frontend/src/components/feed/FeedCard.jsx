@@ -26,9 +26,9 @@ const FeedCard = ({ post, onLikeToggle, onCommentAdded, onPostDeleted, onPostPin
   const authorId = post.author?._id || post.author?.id || post.author;
   const isAuthor = Boolean(currentUserId && authorId && currentUserId.toString() === authorId.toString());
   const isAdmin = user?.role === 'ADMIN';
-  const canDelete = isAuthor || isAdmin;
-  const canPin = isAuthor || ['ADMIN', 'COMMUNITY_HEAD', 'BLOCK_MANAGER'].includes(user?.role);
-  const isManager = ['ADMIN', 'COMMUNITY_HEAD', 'BLOCK_MANAGER'].includes(user?.role);
+  const canDelete = !isAdmin && isAuthor;
+  const canPin = !isAdmin && (isAuthor || ['COMMUNITY_HEAD', 'BLOCK_MANAGER'].includes(user?.role));
+  const isManager = ['COMMUNITY_HEAD', 'BLOCK_MANAGER'].includes(user?.role);
 
   const handleDelete = async (e) => {
     e.stopPropagation();
@@ -293,7 +293,7 @@ const FeedCard = ({ post, onLikeToggle, onCommentAdded, onPostDeleted, onPostPin
                 </div>
               )}
 
-              <button
+              {!isAdmin && <button
                 type="button"
                 onClick={handleAcknowledge}
                 disabled={isAcking}
@@ -305,7 +305,7 @@ const FeedCard = ({ post, onLikeToggle, onCommentAdded, onPostDeleted, onPostPin
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>{isAckedByMe ? 'Delivery Acknowledged' : 'Confirm Receipt & Read'}</span>
-              </button>
+              </button>}
             </div>
 
             {showAckList && acks.length > 0 && (
@@ -326,11 +326,17 @@ const FeedCard = ({ post, onLikeToggle, onCommentAdded, onPostDeleted, onPostPin
         {/* Post Actions Bar */}
         <div className="flex items-center justify-between pt-3 border-t border-[#542612]/10 dark:border-[#F7F0DF]/15">
           <div className="flex items-center gap-2">
-            <LikeButton
-              isLiked={isLiked}
-              count={post.likes?.length || 0}
-              onToggle={handleLike}
-            />
+            {isAdmin ? (
+              <span className="px-3 py-1.5 text-xs font-semibold text-[#542612]/70">
+                {post.likes?.length || 0} likes
+              </span>
+            ) : (
+              <LikeButton
+                isLiked={isLiked}
+                count={post.likes?.length || 0}
+                onToggle={handleLike}
+              />
+            )}
 
             <button
               onClick={() => setShowComments(!showComments)}
